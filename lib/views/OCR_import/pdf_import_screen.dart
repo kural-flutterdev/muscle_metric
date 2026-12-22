@@ -87,7 +87,7 @@ class _PDFImportScreenState extends State<PDFImportScreen> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               icon: const Icon(Icons.save),
-              label: const Text("CONFIRM & SAVE TO HIVE", style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text("CONFIRM & SAVE", style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ],
@@ -136,7 +136,7 @@ class _PDFImportScreenState extends State<PDFImportScreen> {
 
     await context.read<ImportProvider>().saveImportRecord(record);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("PDF Report data confirmed and saved to Hive!")));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("PDF Report data confirmed and saved!")));
       Navigator.pop(context);
     }
   }

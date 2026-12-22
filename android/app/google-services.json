@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "932424554380",
+    "project_id": "muscle-metric",
+    "storage_bucket": "muscle-metric.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:932424554380:android:cbb528ed7e2beb08d6a8a9",
+        "android_client_info": {
+          "package_name": "com.example.muscle_metric"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "932424554380-kl533e95dclicaksrudl5pcllogflmp7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.muscle_metric",
+            "certificate_hash": "b7c88181c360ac22fc0783086e99fdd3a7864ab1"
+          }
+        },
+        {
+          "client_id": "932424554380-gtbfa086nshpecujefp47mdhi7acdpha.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDM5x5VZpDMZjiMOnwmF2YApjwwwi-wDI4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "932424554380-gtbfa086nshpecujefp47mdhi7acdpha.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "932424554380-f7c3f37a2k5jbj0l664di19305s53s9s.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.muscleMetric"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

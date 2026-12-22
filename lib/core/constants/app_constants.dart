@@ -1,6 +1,7 @@
 class AppConstants {
   static const String appName = 'MuscleMetric';
   static const String appTagline = 'Your Personal Fitness OS';
+  static const String appIcon = 'assets/images/icon.png';
 
   // Hive Box Names
   static const String boxPreferences = 'preferences_box';
@@ -25,12 +26,70 @@ class AppConstants {
     'Back',
     'Shoulders',
     'Arms',
+    'Biceps',
+    'Triceps',
+    'Forearms',
     'Abs',
+    'Quads',
+    'Hamstrings',
+    'Glutes',
+    'Calves',
     'Upper Body',
     'Lower Body',
     'Full Body',
     'Cardio',
+    'HIIT',
+    'Mobility',
   ];
+
+  static List<String> getMusclesForCategory(String category) {
+    switch (category.toLowerCase()) {
+      case 'push':
+        return ['Chest', 'Shoulders', 'Triceps'];
+      case 'pull':
+        return ['Back', 'Biceps', 'Forearms'];
+      case 'legs':
+        return ['Quads', 'Hamstrings', 'Glutes', 'Calves'];
+      case 'chest':
+        return ['Chest'];
+      case 'back':
+        return ['Back'];
+      case 'shoulders':
+        return ['Shoulders'];
+      case 'arms':
+        return ['Biceps', 'Triceps', 'Forearms'];
+      case 'biceps':
+        return ['Biceps'];
+      case 'triceps':
+        return ['Triceps'];
+      case 'forearms':
+        return ['Forearms'];
+      case 'abs':
+        return ['Abs'];
+      case 'quads':
+        return ['Quads'];
+      case 'hamstrings':
+        return ['Hamstrings'];
+      case 'glutes':
+        return ['Glutes'];
+      case 'calves':
+        return ['Calves'];
+      case 'upper body':
+        return ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps'];
+      case 'lower body':
+        return ['Quads', 'Hamstrings', 'Glutes', 'Calves'];
+      case 'full body':
+        return ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Abs'];
+      case 'cardio':
+        return ['Cardio'];
+      case 'hiit':
+        return ['Cardio', 'Abs'];
+      case 'mobility':
+        return ['Mobility'];
+      default:
+        return muscleGroups;
+    }
+  }
 
   static const List<String> muscleGroups = [
     'Chest',
@@ -71,8 +130,10 @@ class AppConstants {
 
   static const List<String> supplementCategories = [
     'Protein',
-    'Amino Acids',
+    'Creatine & Strength',
     'Vitamins & Minerals',
+    'Omega & Healthy Fats',
+    'Amino Acids',
     'Pre-Workout',
     'Recovery',
     'Joint Support',
@@ -83,11 +144,30 @@ class AppConstants {
   static const List<String> servingUnits = [
     'scoop',
     'tablet',
+    'tablets',
+    'softgel',
     'capsule',
+    'capsules',
+    'g',
+    'mg',
     'gram',
     'ml',
     'serving',
     'custom',
+  ];
+
+  static const List<String> scoopLevelOptions = [
+    '0.5 Scoop (Half)',
+    '1 Level Scoop',
+    '1 Heaping Scoop',
+    '1.5 Scoops',
+    '2 Level Scoops',
+    '1 Tablet',
+    '2 Tablets',
+    '1 Softgel Tablet',
+    '2 Softgel Tablets',
+    '1 Capsule',
+    '2 Capsules',
   ];
 
   static const List<String> journalTags = [

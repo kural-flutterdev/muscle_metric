@@ -43,13 +43,17 @@ class AnalyticsService {
     return streak;
   }
 
-  /// Weekly workout count for the current calendar week (Mon-Sun)
+  /// Weekly workout count for the current calendar week (Monday 00:00:00 to Sunday 23:59:59)
   static int getWeeklyWorkoutCount(List<Workout> workouts) {
     final now = DateTime.now();
-    final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
-    final startOfDay = DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day);
+    final today = DateTime(now.year, now.month, now.day);
+    final mondayStart = today.subtract(Duration(days: now.weekday - 1));
+    final nextMonday = mondayStart.add(const Duration(days: 7));
 
-    return workouts.where((w) => w.date.isAfter(startOfDay.subtract(const Duration(seconds: 1)))).length;
+    return workouts.where((w) {
+      final d = w.date;
+      return (d.isAtSameMomentAs(mondayStart) || d.isAfter(mondayStart)) && d.isBefore(nextMonday);
+    }).length;
   }
 
   /// Weekly consistency percentage (actual workouts / target workouts)
@@ -80,10 +84,19 @@ class AnalyticsService {
   }) {
     final List<String> insights = [];
 
-    // Weekly workout insight
+    // Weekly workout insight (always updated in real-time)
     final weeklyCount = getWeeklyWorkoutCount(workouts);
     if (weeklyCount > 0) {
-      insights.add("You trained $weeklyCount time${weeklyCount > 1 ? 's' : ''} this week.");
+      if (weeklyTarget > 0 && weeklyCount >= weeklyTarget) {
+        insights.add("You trained $weeklyCount time${weeklyCount > 1 ? 's' : ''} this week — weekly goal reached!");
+      } else if (weeklyTarget > 0) {
+        final remaining = weeklyTarget - weeklyCount;
+        insights.add("You trained $weeklyCount time${weeklyCount > 1 ? 's' : ''} this week. $remaining to reach your goal!");
+      } else {
+        insights.add("You trained $weeklyCount time${weeklyCount > 1 ? 's' : ''} this week.");
+      }
+    } else {
+      insights.add("No workouts logged this week yet. Ready to train?");
     }
 
     // Weight insight

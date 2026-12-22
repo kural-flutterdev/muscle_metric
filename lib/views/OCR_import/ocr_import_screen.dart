@@ -120,7 +120,7 @@ class _OCRImportScreenState extends State<OCRImportScreen> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               icon: const Icon(Icons.check_circle),
-              label: const Text("CONFIRM & SAVE TO HIVE", style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text("CONFIRM & SAVE", style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ],
@@ -174,7 +174,7 @@ class _OCRImportScreenState extends State<OCRImportScreen> {
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("OCR Fitness Data confirmed and saved to Hive!")),
+        const SnackBar(content: Text("OCR Fitness Data confirmed and saved!")),
       );
       Navigator.pop(context);
     }

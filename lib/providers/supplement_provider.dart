@@ -11,6 +11,8 @@ class SupplementProvider extends ChangeNotifier {
 
   List<Supplement> get supplements => _supplements;
   List<SupplementLog> get logs => _logs;
+  List<Supplement> get catalogPresets => _repository.getCatalogSupplements();
+  List<Supplement> get basicSupplementPresets => catalogPresets;
 
   SupplementProvider() {
     loadData();
@@ -20,6 +22,42 @@ class SupplementProvider extends ChangeNotifier {
     _supplements = _repository.getAllSupplements();
     _logs = _repository.getAllLogs();
     notifyListeners();
+  }
+
+  bool isSupplementChosen(Supplement preset) {
+    return _supplements.any((s) =>
+        s.id == preset.id || s.name.trim().toLowerCase() == preset.name.trim().toLowerCase());
+  }
+
+  Future<void> toggleCatalogSupplement(Supplement preset) async {
+    final existingIndex = _supplements.indexWhere((s) =>
+        s.id == preset.id || s.name.trim().toLowerCase() == preset.name.trim().toLowerCase());
+    if (existingIndex != -1) {
+      await _repository.deleteSupplement(_supplements[existingIndex].id);
+    } else {
+      final copy = Supplement(
+        id: preset.id,
+        name: preset.name,
+        category: preset.category,
+        brand: preset.brand,
+        servingAmount: preset.servingAmount,
+        servingUnit: preset.servingUnit,
+        scoopLevel: preset.scoopLevel,
+        dosageMg: preset.dosageMg,
+        frequency: preset.frequency,
+        preferredTime: preset.preferredTime,
+        notes: preset.notes,
+        startDate: DateTime.now(),
+        photoPath: preset.photoPath,
+      );
+      await _repository.saveSupplement(copy);
+    }
+    loadData();
+  }
+
+  Future<void> loadAllBasicSupplements() async {
+    await _repository.seedDefaultSupplements();
+    loadData();
   }
 
   Future<void> saveSupplement(Supplement supplement) async {

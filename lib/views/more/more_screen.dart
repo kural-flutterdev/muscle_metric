@@ -9,6 +9,7 @@ import '../export/pdf_export_screen.dart';
 import '../export/progress_image_generator_screen.dart';
 import '../search/search_screen.dart';
 import '../settings/settings_screen.dart';
+import '../workout/workout_split_screen.dart';
 import '../../core/theme/app_theme.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -30,6 +31,7 @@ class MoreScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           _buildMenuSection(context, "TRACKING & JOURNALS", [
+            _buildMenuItem(context, title: "Workout Split & Weekly Routine", icon: Icons.tune_rounded, color: AppTheme.secondaryNeon, screen: const WorkoutSplitScreen()),
             _buildMenuItem(context, title: "Supplements", icon: Icons.medication_outlined, color: AppTheme.accentAmber, screen: const SupplementScreen()),
             _buildMenuItem(context, title: "Fitness Goals", icon: Icons.flag_outlined, color: AppTheme.primaryNeon, screen: const GoalsScreen()),
             _buildMenuItem(context, title: "Fitness Journal & Notes", icon: Icons.book_outlined, color: AppTheme.secondaryNeon, screen: const JournalScreen()),

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/workout_provider.dart';
 import '../../providers/measurement_provider.dart';
 import '../../providers/supplement_provider.dart';
+import '../../services/analytics_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../widgets/timeline_tile.dart';
@@ -31,6 +32,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final measurements = context.watch<MeasurementProvider>().measurements;
     final supplementLogs = context.watch<SupplementProvider>().logs;
 
+    final streak = AnalyticsService.calculateActivityStreak(
+      workouts: workouts,
+      measurements: measurements,
+      supplementLogs: supplementLogs,
+    );
+
     final selectedDateStr = "${_selectedDay?.year}-${_selectedDay?.month.toString().padLeft(2, '0')}-${_selectedDay?.day.toString().padLeft(2, '0')}";
 
     final dayWorkouts = workouts.where((w) => "${w.date.year}-${w.date.month.toString().padLeft(2, '0')}-${w.date.day.toString().padLeft(2, '0')}" == selectedDateStr).toList();
@@ -44,6 +51,74 @@ class _CalendarScreenState extends State<CalendarScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // Streak Banner Card
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF16231A), Color(0xFF0B120D)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppTheme.accentAmber.withValues(alpha: 0.4)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppTheme.accentAmber.withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.local_fire_department, color: AppTheme.accentAmber, size: 24),
+                    ),
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "$streak DAY STREAK",
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.accentAmber,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          "Consecutive active days logged",
+                          style: TextStyle(color: AppTheme.textSecondaryDark, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryNeon.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppTheme.primaryNeon.withValues(alpha: 0.3)),
+                  ),
+                  child: Text(
+                    "${workouts.length} TOTAL",
+                    style: const TextStyle(
+                      color: AppTheme.primaryNeon,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
           // Calendar View Box
           Card(
             child: Padding(

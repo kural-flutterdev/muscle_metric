@@ -51,20 +51,12 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Body Measurements", style: TextStyle(fontWeight: FontWeight.bold)),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add, color: AppTheme.primaryNeon),
-            onPressed: () => _showAddMeasurementDialog(context),
-          ),
-        ],
       ),
       body: measurements.isEmpty
-          ? EmptyStateWidget(
+          ? const EmptyStateWidget(
               icon: Icons.straighten,
               title: "Start Measuring Progress",
               description: "Track your body weight, waist, biceps, and physical body composition over time.",
-              buttonText: "Log Measurement",
-              onButtonPressed: () => _showAddMeasurementDialog(context),
             )
           : ListView(
               padding: const EdgeInsets.all(16),
@@ -144,7 +136,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
                       ),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete_outline, color: AppTheme.accentCrimson, size: 18),
-                        onPressed: () => measurementProvider.deleteMeasurement(entry.id),
+                        onPressed: () => _confirmDeleteMeasurement(context, entry),
                       ),
                     ),
                   );
@@ -273,11 +265,40 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
     );
   }
 
+  void _confirmDeleteMeasurement(BuildContext context, BodyMeasurement entry) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text("Delete Measurement?"),
+        content: Text("Delete entry from ${Formatters.formatDate(entry.date)}?"),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text("CANCEL")),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.accentCrimson),
+            onPressed: () async {
+              await context.read<MeasurementProvider>().deleteMeasurement(entry.id);
+              if (ctx.mounted) Navigator.pop(ctx);
+            },
+            child: const Text("DELETE"),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showAddMeasurementDialog(BuildContext context) {
-    final weightCtrl = TextEditingController(text: '80.0');
-    final waistCtrl = TextEditingController(text: '82.0');
-    final chestCtrl = TextEditingController(text: '102.0');
-    final bicepCtrl = TextEditingController(text: '38.0');
+    final userPrefs = context.read<UserPreferencesProvider>().preferences;
+    final latest = context.read<MeasurementProvider>().latestMeasurement;
+
+    final defaultWeight = latest?.weight ?? userPrefs.currentWeight;
+    final defaultWaist = latest?.waist ?? 80.0;
+    final defaultChest = latest?.chest ?? 100.0;
+    final defaultBicep = latest?.rightBicep ?? latest?.leftBicep ?? 36.0;
+
+    final weightCtrl = TextEditingController(text: defaultWeight.toStringAsFixed(1));
+    final waistCtrl = TextEditingController(text: defaultWaist.toStringAsFixed(1));
+    final chestCtrl = TextEditingController(text: defaultChest.toStringAsFixed(1));
+    final bicepCtrl = TextEditingController(text: defaultBicep.toStringAsFixed(1));
 
     showDialog(
       context: context,
@@ -288,13 +309,41 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(controller: weightCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: "Body Weight (kg)")),
+                TextField(
+                  controller: weightCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: "Body Weight (${userPrefs.weightUnit})",
+                    suffixText: userPrefs.weightUnit,
+                  ),
+                ),
                 const SizedBox(height: 10),
-                TextField(controller: waistCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: "Waist Circumference (cm)")),
+                TextField(
+                  controller: waistCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: "Waist Circumference (${userPrefs.lengthUnit})",
+                    suffixText: userPrefs.lengthUnit,
+                  ),
+                ),
                 const SizedBox(height: 10),
-                TextField(controller: chestCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: "Chest Circumference (cm)")),
+                TextField(
+                  controller: chestCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: "Chest Circumference (${userPrefs.lengthUnit})",
+                    suffixText: userPrefs.lengthUnit,
+                  ),
+                ),
                 const SizedBox(height: 10),
-                TextField(controller: bicepCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: "Biceps Circumference (cm)")),
+                TextField(
+                  controller: bicepCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: "Biceps Circumference (${userPrefs.lengthUnit})",
+                    suffixText: userPrefs.lengthUnit,
+                  ),
+                ),
               ],
             ),
           ),
@@ -316,7 +365,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
                 await context.read<MeasurementProvider>().saveMeasurement(entry);
                 if (dialogContext.mounted) Navigator.pop(dialogContext);
               },
-              child: const Text("SAVE LOG"),
+              child: const Text("SAVE LOG", style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         );

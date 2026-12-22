@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../repositories/workout_repository.dart';
+import '../services/hive_service.dart';
 import '../models/workout.dart';
 import '../models/exercise_definition.dart';
 import '../models/personal_record.dart';
 
 class WorkoutProvider extends ChangeNotifier {
   final WorkoutRepository _repository = WorkoutRepository();
+  StreamSubscription? _workoutsBoxSubscription;
 
   List<Workout> _workouts = [];
   List<ExerciseDefinition> _exerciseLibrary = [];
@@ -19,6 +22,23 @@ class WorkoutProvider extends ChangeNotifier {
 
   WorkoutProvider() {
     loadData();
+    _initBoxWatcher();
+  }
+
+  void _initBoxWatcher() {
+    try {
+      _workoutsBoxSubscription = HiveService().workoutsBox.watch().listen((_) {
+        loadData();
+      });
+    } catch (_) {
+      // Box may not be opened in test environment
+    }
+  }
+
+  @override
+  void dispose() {
+    _workoutsBoxSubscription?.cancel();
+    super.dispose();
   }
 
   void loadData() {
@@ -26,6 +46,20 @@ class WorkoutProvider extends ChangeNotifier {
     _exerciseLibrary = _repository.getAllExerciseDefinitions();
     _prs = _repository.getAllPRs();
     notifyListeners();
+  }
+
+  ExerciseDefinition? getExercise(String nameOrId) {
+    return _exerciseLibrary.firstWhere(
+      (e) =>
+          e.id.toLowerCase() == nameOrId.toLowerCase() ||
+          e.name.toLowerCase().trim() == nameOrId.toLowerCase().trim(),
+      orElse: () => ExerciseDefinition(
+        id: '',
+        name: nameOrId,
+        muscleGroup: 'Other',
+        equipment: 'Standard',
+      ),
+    );
   }
 
   Future<void> saveWorkout(Workout workout) async {

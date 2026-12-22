@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 import 'services/hive_service.dart';
 import 'providers/user_preferences_provider.dart';
 import 'providers/workout_provider.dart';
@@ -19,6 +21,15 @@ void main() async {
   // Central Hive Box Initialization
   final hiveService = HiveService();
   await hiveService.init();
+
+  // Firebase Initialization
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    debugPrint("Firebase initialization note: $e");
+  }
 
   runApp(
     MultiProvider(
